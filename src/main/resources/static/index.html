@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Freelance Invoice Manager</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Freelance Invoice Manager</h1>
+  </header>
+
+  <main class="container">
+    <section class="card" id="clients-section">
+      <h2>Clients</h2>
+      <form id="client-form">
+        <input type="text" id="client-name" placeholder="Name" required />
+        <input type="email" id="client-email" placeholder="Email" required />
+        <button type="submit">Add Client</button>
+      </form>
+      <ul id="clients-list"></ul>
+    </section>
+
+    <section class="card" id="services-section">
+      <h2>Services</h2>
+      <form id="service-form">
+        <select id="service-client" required></select>
+        <input type="text" id="service-desc" placeholder="Description" required />
+        <input type="number" id="service-hours" placeholder="Hours" step="0.1" required />
+        <input type="number" id="service-rate" placeholder="Rate (₹)" step="0.01" required />
+        <input type="date" id="service-date" required />
+        <button type="submit">Add Service</button>
+      </form>
+      <ul id="services-list">
+        <div>
+       <h3 style="margin-top:20px;">Services List</h3>
+  <ul id="serviceList"></ul>
+</div>
+
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">Built with Spring Boot + Vanilla JS • PostgreSQL</footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
