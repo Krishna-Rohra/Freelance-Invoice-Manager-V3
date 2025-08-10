@@ -18,6 +18,23 @@ public class ServiceService {
     }
 
     public ServiceEntity create(ServiceEntity dto) {
+        // Validation
+        if (dto.getDescription() == null || dto.getDescription().trim().isEmpty()) {
+            throw new IllegalArgumentException("Description cannot be empty");
+        }
+        if (dto.getHours() == null || dto.getHours() <= 0) {
+            throw new IllegalArgumentException("Hours must be greater than 0");
+        }
+        if (dto.getRate() == null || dto.getRate() <= 0) {
+            throw new IllegalArgumentException("Rate must be greater than 0");
+        }
+        if (dto.getDate() == null) {
+            throw new IllegalArgumentException("Date cannot be null");
+        }
+        if (dto.getClient() == null || dto.getClient().getId() == null) {
+            throw new IllegalArgumentException("Client must be selected");
+        }
+        
         // ensure client exists and attach
         Long clientId = dto.getClient().getId();
         Client client = clientService.findById(clientId);

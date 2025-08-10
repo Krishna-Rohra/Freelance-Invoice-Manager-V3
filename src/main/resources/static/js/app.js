@@ -32,33 +32,30 @@ async function loadClients() {
   }
 }
 
-async function loadServices() {
-  try {
-    const services = await api('/services');
-    const list = $('#services-list');
-    list.innerHTML = '';
-    services.forEach(s => {
-      const li = document.createElement('li');
-      li.innerHTML = `<div><b>${s.description}</b> — ${s.hours}h @ ₹${s.rate} on ${s.date}</div>
-                      <div>Client: ${s.client.name}</div>`;
-      list.appendChild(li);
-    });
-  } catch (e) {
-    console.error(e);
-  }
-}
+
 
 $('#client-form').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const name = $('#client-name').value.trim();
   const email = $('#client-email').value.trim();
   try {
-    await api('/clients', { method: 'POST', body: JSON.stringify({ name, email }) });
+    const response = await fetch(apiBase + '/clients', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email })
+    });
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      alert('Error: ' + errorText);
+      return;
+    }
+    
     $('#client-name').value = '';
     $('#client-email').value = '';
     await loadClients();
   } catch (err) {
-    alert('Failed to add client');
+    alert('Failed to add client: ' + err.message);
     console.error(err);
   }
 });
@@ -73,20 +70,58 @@ $('#service-form').addEventListener('submit', async (ev) => {
     date: $('#service-date').value
   };
   try {
-    await api('/services', { method: 'POST', body: JSON.stringify(dto) });
+    const response = await fetch(apiBase + '/services', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dto)
+    });
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      alert('Error: ' + errorText);
+      return;
+    }
+    
     $('#service-desc').value = '';
     $('#service-hours').value = '';
     $('#service-rate').value = '';
     $('#service-date').value = '';
-    await loadServices();
+    setDefaultDate();
   } catch (err) {
-    alert('Failed to add service');
+    alert('Failed to add service: ' + err.message);
     console.error(err);
   }
 });
 
-// Load clients and services when page starts
+// PDF download functionality
+$('#download-pdf').addEventListener('click', async () => {
+  try {
+    const response = await fetch(apiBase + '/services/pdf');
+    if (!response.ok) throw new Error('Failed to generate PDF');
+    
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'invoice.pdf';
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  } catch (err) {
+    alert('Failed to download PDF');
+    console.error(err);
+  }
+});
+
+// Set default date to today
+function setDefaultDate() {
+  const today = new Date().toISOString().split('T')[0];
+  $('#service-date').value = today;
+}
+
+// Load clients when page starts
 window.addEventListener('load', () => {
+  setDefaultDate();
   loadClients();
-  loadServices();
 });

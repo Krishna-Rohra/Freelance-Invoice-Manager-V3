@@ -19,9 +19,15 @@ public class ClientController {
     }
 
     @PostMapping
-    public ResponseEntity<Client> create(@RequestBody Client client) {
-        Client saved = clientService.create(client);
-        return ResponseEntity.created(URI.create("/api/clients/" + saved.getId())).body(saved);
+    public ResponseEntity<?> create(@RequestBody Client client) {
+        try {
+            Client saved = clientService.create(client);
+            return ResponseEntity.created(URI.create("/api/clients/" + saved.getId())).body(saved);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Failed to create client");
+        }
     }
 
     @GetMapping
